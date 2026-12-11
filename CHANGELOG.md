@@ -7,6 +7,18 @@ behaviour for an existing user is called out at the top of its release.
 
 ## [Unreleased]
 
+### Fixed
+
+- The secret scanner (`tools/scan_secrets.py`, run by the git hooks and the
+  smoke test) also recognises a Scraping Browser login in the shape the
+  2Captcha dashboard gives, `LOGIN-country-xx-pid-ID`. It knew only the
+  older login shape with a `-zone-` segment, so a dashboard login written
+  outside a credentialled URL went unflagged. `.env.example`, the
+  placeholder note in `env_config.py` and the scanner's own comment show the
+  Browser API endpoint as the dashboard gives it,
+  `ws://{login}-country-{cc}-pid-{profileId}:{password}@cb.2captcha.com:9222`,
+  without a `-zone-` segment.
+
 ## [1.2.1] — 2026-11-26
 
 > **Behaviour changes.**
