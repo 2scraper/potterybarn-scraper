@@ -50,6 +50,10 @@ HEX32 = re.compile(r"(?<![/\w])[0-9a-f]{32}(?!\.(?:avif|jpe?g|png|webp|gif|svg))
 # placeholder form.
 VENDOR = (
     (re.compile(r"-zone-scraping_browser-"), "a Scraping Browser login"),
+    # The Browser API endpoint as the dashboard gives it has no -zone-
+    # segment: LOGIN-country-xx-pid-ID. The rule above alone never fired on it.
+    (re.compile(r"(?<![\w{}-])[A-Za-z0-9]{6,}-country-[a-z]{2}-pid-[A-Za-z0-9_]{2,}"),
+     "a Scraping Browser login"),
     (re.compile(r"-zone-custom-region-"), "a proxy gateway login"),
     (re.compile(r"\bclientKey\s*[:=]\s*[\"'][0-9a-f]{20,}"), "a hardcoded API key"),
 )
@@ -99,7 +103,7 @@ def scan_text(path: str, text: str, by_name: bool = True):
             out.append("line %d: %s… — a 32-hex key shape" % (lineno, hit[:6]))
             break
         # The vendor login shapes appear in this repo's own DOCUMENTATION as
-        # templates — `ws://{login}-zone-scraping_browser-...:{password}@...`
+        # templates — `ws://{login}-country-{cc}-pid-{profileId}:{password}@...`
         # in .env.example and env_config.py. A template is not a credential,
         # and flagging one makes the check noise. Require the line to carry no
         # placeholder markers.
